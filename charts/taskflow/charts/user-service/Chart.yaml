@@ -1,7 +1,0 @@
-# charts/taskflow/charts/user-service/Chart.yaml -- TaskFlow
-apiVersion: v2
-name: user-service
-description: "User profiles and preferences"
-type: application
-version: 0.1.0
-appVersion: "0.1.0"

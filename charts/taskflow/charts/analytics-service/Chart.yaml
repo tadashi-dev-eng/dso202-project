@@ -1,7 +1,0 @@
-# charts/taskflow/charts/analytics-service/Chart.yaml -- TaskFlow
-apiVersion: v2
-name: analytics-service
-description: "Productivity statistics and business metrics"
-type: application
-version: 0.1.0
-appVersion: "0.1.0"

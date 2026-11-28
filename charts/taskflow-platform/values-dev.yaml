@@ -1,3 +1,0 @@
-# charts/taskflow-platform/values-dev.yaml -- small, active CI infrastructure.
-environment: dev
-paused: false

@@ -1,2 +1,0 @@
-{{- /* Every object for notification-service comes from the shared library chart. */}}
-{{ include "taskflow-lib.render" . }}

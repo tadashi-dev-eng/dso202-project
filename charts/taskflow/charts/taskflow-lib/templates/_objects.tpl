@@ -28,6 +28,11 @@ spec:
     - name: http
       port: {{ .Values.servicePort | default 8000 }}
       targetPort: http
+    {{- if .Values.metrics.enabled }}
+    - name: metrics
+      port: {{ .Values.metrics.port }}
+      targetPort: metrics
+    {{- end }}
 {{- end -}}
 
 {{/*
@@ -137,7 +142,7 @@ spec:
     matchLabels:
       {{- include "taskflow-lib.selectorLabels" . | nindent 6 }}
   endpoints:
-    - port: http
+    - port: {{ .Values.serviceMonitor.port | default "http" }}
       path: {{ .Values.serviceMonitor.path }}
       interval: 15s
 {{- end }}
@@ -172,6 +177,9 @@ spec:
               kubernetes.io/metadata.name: ingress-nginx
       ports:
         - port: {{ .Values.port }}
+        {{- if .Values.metrics.enabled }}
+        - port: {{ .Values.metrics.port }}
+        {{- end }}
     {{- end }}
     {{- if $np.from }}
     - from:

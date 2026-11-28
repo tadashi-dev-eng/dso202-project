@@ -93,7 +93,7 @@ python scripts/smoke_test.py --base https://app.taskflow.localhost --insecure
 | URL | What |
 |---|---|
 | https://app.taskflow.localhost | TaskFlow (prod-like) |
-| https://dev.taskflow.localhost | TaskFlow dev (parked by default, see below) |
+| https://dev.taskflow.localhost | TaskFlow dev (one small replica per service for CI) |
 | https://grafana.taskflow.localhost | Grafana (admin password in `~/.taskflow-keys/grafana-admin`) |
 | https://argocd.taskflow.localhost | Argo CD (`kubectl -n argocd get secret argocd-initial-admin-secret`) |
 | https://jenkins.taskflow.localhost | Jenkins (after the GitHub token step below) |
@@ -101,10 +101,11 @@ python scripts/smoke_test.py --base https://app.taskflow.localhost --insecure
 The certificate is signed by the project's own CA (`~/.taskflow-keys/ca.crt`);
 import it into the browser's trusted roots or accept the warning.
 
-**Parking dev.** `global.paused: true` in `charts/taskflow/values-dev.yaml`
-and `paused: true` in `charts/taskflow-platform/values-dev.yaml` scale the dev
-environment to zero Pods with all data kept (about 1.6 GB freed). Set both to
-`false` and push; Argo CD brings dev back.
+**Dev capacity.** Dev runs one small replica per service so Jenkins can deploy
+and smoke-test each build. To temporarily park it, set `global.paused: true`
+in `charts/taskflow/values-dev.yaml` and `paused: true` in
+`charts/taskflow-platform/values-dev.yaml`; push both changes and Argo CD
+scales the workloads to zero while retaining persistent data.
 
 **Stopping everything.** Quit Docker Desktop. The cluster, volumes and data
 survive and come back when Docker starts again.
@@ -124,10 +125,11 @@ survive and come back when Docker starts again.
 
 ## Still to do (needs the team)
 
-- **Jenkins**: create a GitHub personal access token (scope `public_repo`), save
-  it to `~/.taskflow-keys/github-token`, run `bash scripts/seal-secrets.sh`,
-  move `deploy/argocd/40-cicd.yaml.pending` to `deploy/argocd/apps/40-cicd.yaml`,
-  commit and push. Argo CD installs Jenkins with the pipeline job already defined.
+- **Jenkins**: Argo CD installs Jenkins from
+  `deploy/argocd/apps/40-cicd.yaml`. To enable GitOps image-tag pushes, create
+  a GitHub personal access token (scope `public_repo`), save it to
+  `~/.taskflow-keys/github-token`, run `bash scripts/seal-secrets.sh`, and
+  commit and push the generated SealedSecret.
 - **Screenshots**: trust `~/.taskflow-keys/ca.crt`, then capture Grafana, Argo CD
   and Jenkins for the report.
 - Fill in the team member names and IDs in the proposal; prepare the presentation.

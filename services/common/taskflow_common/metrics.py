@@ -45,7 +45,7 @@ BUILD_INFO = Gauge(
 
 # Probe and scrape endpoints are excluded so they do not inflate the request
 # rate that the autoscaler acts on.
-_SKIP = {"/metrics", "/healthz", "/readyz"}
+_SKIP = {"/metrics", "/health", "/healthz", "/readyz"}
 
 
 class MetricsMiddleware(BaseHTTPMiddleware):

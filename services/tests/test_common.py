@@ -62,6 +62,7 @@ def test_probes_and_metrics_use_route_templates():
 
     with TestClient(app) as client:
         assert client.get("/healthz").json() == {"status": "ok"}
+        assert client.get("/health").json() == {"status": "ok"}
         assert client.get("/readyz").status_code == 200
         for i in range(3):
             client.get(f"/items/{i}")
@@ -71,6 +72,7 @@ def test_probes_and_metrics_use_route_templates():
     assert 'route="/items/1"' not in metrics
     # probes are not counted as traffic
     assert 'route="/healthz"' not in metrics
+    assert 'route="/health"' not in metrics
 
 
 def test_readiness_reports_failing_dependency():

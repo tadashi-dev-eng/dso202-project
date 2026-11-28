@@ -63,7 +63,10 @@ pdb:
   minAvailable: 1
 serviceMonitor:
   disabled: false
+  port: http
   path: /metrics
+metrics:
+  enabled: false
 networkPolicy:
   fromIngressController: false
   from: []

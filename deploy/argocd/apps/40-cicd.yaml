@@ -1,6 +1,7 @@
 # deploy/argocd/apps/40-cicd.yaml -- Jenkins (CI), delivered by Argo CD.
 #
-# Jenkins is configured entirely as code (JCasC): admin login from a
+# Jenkins is installed into cicd by the platform AppProject and configured
+# entirely as code (JCasC): admin login from a
 # SealedSecret, the "taskflow" pipeline job (Job DSL) that runs the
 # repository's Jenkinsfile, polling main every 2 minutes, and the GitHub
 # push credential the pipeline uses to commit image tags. Builds run in

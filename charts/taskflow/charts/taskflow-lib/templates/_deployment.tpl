@@ -185,6 +185,20 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+        {{- if .Values.metrics.enabled }}
+        - name: nginx-exporter
+          image: {{ .Values.metrics.image }}
+          args:
+            - --nginx.scrape-uri={{ .Values.metrics.scrapeURI }}
+            - --web.listen-address=:{{ .Values.metrics.port }}
+          ports:
+            - name: metrics
+              containerPort: {{ .Values.metrics.port }}
+          resources:
+            {{- toYaml .Values.metrics.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.metrics.securityContext | nindent 12 }}
+        {{- end }}
       volumes:
         - name: tmp
           emptyDir:

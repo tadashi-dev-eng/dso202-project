@@ -53,7 +53,7 @@ def setup_tracing(app) -> None:
     trace.set_tracer_provider(provider)
 
     FastAPIInstrumentor.instrument_app(
-        app, excluded_urls="healthz,readyz,metrics", tracer_provider=provider
+        app, excluded_urls="health,healthz,readyz,metrics", tracer_provider=provider
     )
     HTTPXClientInstrumentor().instrument(tracer_provider=provider)
     AsyncPGInstrumentor().instrument(tracer_provider=provider)

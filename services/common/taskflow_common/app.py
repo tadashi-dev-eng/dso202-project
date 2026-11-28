@@ -11,9 +11,9 @@ connected clients live on ``ctx`` (``ctx.db``, ``ctx.bus``, ``ctx.redis``,
 ``ctx.http``).
 
 Probes:
-* ``/healthz`` (liveness) answers as long as the event loop runs. It checks
-  no dependency, so a database outage never makes Kubernetes restart every
-  service at once.
+* ``/health`` and ``/healthz`` (liveness) answer as long as the event loop
+  runs. They check no dependency, so a database outage never makes
+  Kubernetes restart every service at once.
 * ``/readyz`` (readiness) checks each connected dependency. A Pod that
   cannot reach its database is taken out of its Service's endpoints until
   it can.
@@ -118,6 +118,7 @@ def create_service(
     app.add_route("/metrics", metrics_endpoint, include_in_schema=False)
     setup_tracing(app)
 
+    @app.get("/health", include_in_schema=False)
     @app.get("/healthz", include_in_schema=False)
     async def healthz():
         return {"status": "ok"}

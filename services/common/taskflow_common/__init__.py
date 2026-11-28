@@ -7,7 +7,7 @@ each service only writes its own routes:
 * JSON logs carrying ``trace_id``          (logging_setup) -> Loki
 * RED metrics on ``/metrics``              (metrics)       -> Prometheus
 * OpenTelemetry traces over OTLP           (tracing)       -> Tempo
-* ``/healthz`` and ``/readyz`` probes      (app)
+* ``/health``/``/healthz`` and ``/readyz`` probes (app)
 * registration in the etcd service registry (registry)
 * PostgreSQL pool with startup retry       (db)
 * NATS JetStream publish / consume         (events)

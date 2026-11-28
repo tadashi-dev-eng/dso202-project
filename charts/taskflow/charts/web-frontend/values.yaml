@@ -1,6 +1,4 @@
-# charts/taskflow/charts/web-frontend/values.yaml -- TaskFlow
-# What web-frontend is and what it may talk to. Environment-level settings
-# (replicas, autoscaling, PDBs) are set by the umbrella chart's values.
+
 tier: presentation
 port: 8080
 servicePort: 80
@@ -10,7 +8,23 @@ probes:
   livenessPath: /healthz
   readinessPath: /healthz
 serviceMonitor:
-  disabled: true   # nginx has no Prometheus endpoint
+  disabled: false
+  port: metrics
+metrics:
+  enabled: true
+  port: 9113
+  image: nginx/nginx-prometheus-exporter:1.4.2
+  scrapeURI: http://127.0.0.1:8081/stub_status
+  resources:
+    requests: {cpu: 5m, memory: 16Mi}
+    limits: {cpu: 100m, memory: 64Mi}
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: [ALL]
 networkPolicy:
   fromIngressController: true
   from: []

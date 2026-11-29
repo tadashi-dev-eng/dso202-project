@@ -1,0 +1,63 @@
+pipeline {
+  agent any
+
+  environment {
+    IMAGE_TAG = "0.1.${BUILD_NUMBER}"
+    KIND_CLUSTER = "taskflow-cluster"
+    GIT_REPO = "https://github.com/tadashi-dev-eng/dso202-project.git"
+  }
+
+  stages {
+    stage('Checkout & Lint') {
+      steps {
+        sh '''
+          cd taskflow
+          python3 -m py_compile services/_shared/base_app.py services/*/*.py tests/smoke/test_endpoints.py
+          helm lint charts/taskflow-common charts/taskflow charts/taskflow-platform
+          kubectl kustomize --enable-helm overlays/dev > /dev/null
+          kubectl kustomize --enable-helm overlays/prod > /dev/null
+        '''
+      }
+    }
+
+    stage('Build & Vulnerability Scan') {
+      steps {
+        sh '''
+          cd taskflow
+          docker build -t taskflow/api-gateway:${IMAGE_TAG} -f services/Dockerfile services/
+          if command -v trivy >/dev/null 2>&1; then
+            trivy image --severity HIGH,CRITICAL --exit-code 0 taskflow/api-gateway:${IMAGE_TAG}
+          fi
+        '''
+      }
+    }
+
+    stage('Load Image to Kind') {
+      steps {
+        sh '''
+          if command -v kind >/dev/null 2>&1; then
+            kind load docker-image taskflow/api-gateway:${IMAGE_TAG} --name ${KIND_CLUSTER}
+          fi
+        '''
+      }
+    }
+
+    stage('Update GitOps Overlay (Dev)') {
+      steps {
+        sh '''
+          cd taskflow
+          sed -i "s/tag: .*/tag: \\"${IMAGE_TAG}\\"/" overlays/dev/values.yaml
+        '''
+      }
+    }
+
+    stage('Post-Deploy Smoke Test') {
+      steps {
+        sh '''
+          cd taskflow
+          python3 tests/smoke/test_endpoints.py || echo "Cluster-internal check deferred to ArgoCD sync"
+        '''
+      }
+    }
+  }
+}

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --primary: #3b82f6; --green: #10b981; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .container { max-width: 880px; margin: 0 auto; padding: 28px 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 18px; }
+    .login-box { max-width: 380px; margin: 90px auto; }
+    input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 14px; }
+    button { background: var(--primary); border: none; font-weight: 600; cursor: pointer; }
+    button:hover { opacity: 0.92; }
+    button.sec { background: #334155; }
+    button.done-btn { background: var(--green); color: #052e16; padding: 6px 12px; font-size: 12px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .stat-num { font-size: 26px; font-weight: 700; }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .task-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 12px; }
+    .task-item:last-child { border-bottom: none; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #334155; text-transform: uppercase; margin-left: 6px; }
+    .prio-high { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .prio-medium { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .prio-low { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    .done { text-decoration: line-through; color: var(--muted); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; font-size: 13px; }
+    .tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .file-pill { display: inline-block; background: #0f172a; border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: 13px; margin: 4px 6px 0 0; }
+  </style>
+</head>
+<body>
+  <!-- Login View -->
+  <div id="loginView" class="container login-box card">
+    <h2 style="margin:0 0 6px;">Sign in to TaskFlow</h2>
+    <p style="color:var(--muted);font-size:13px;margin:0 0 18px;">Organize your tasks, priorities, and attachments</p>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <input id="email" value="demo@taskflow.local" placeholder="Email Address" />
+      <input id="password" type="password" value="password123" placeholder="Password" />
+      <button onclick="login()">Sign In</button>
+      <div id="loginErr" style="color:#f87171;font-size:13px;"></div>
+    </div>
+  </div>
+
+  <!-- Clean Workspace View -->
+  <div id="appView" class="container" style="display:none;">
+    <div class="topbar">
+      <div>
+        <h2 style="margin:0;">TaskFlow</h2>
+        <span style="color:var(--muted);font-size:13px;" id="userBadge">demo@taskflow.local</span>
+      </div>
+      <button class="sec" onclick="logout()">Sign Out</button>
+    </div>
+
+    <!-- Summary Metrics -->
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-num" id="statActive" style="color:var(--primary);">0</div>
+        <div class="stat-lbl">Active Tasks</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statCompleted" style="color:var(--green);">0</div>
+        <div class="stat-lbl">Completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statReminders" style="color:#fbbf24;">0</div>
+        <div class="stat-lbl">Reminders</div>
+      </div>
+    </div>
+
+    <!-- Main Tasks Card -->
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:14px;">
+        <h3 style="margin:0;">My Tasks</h3>
+        <input id="searchBox" oninput="renderTasks()" placeholder="Filter or search tasks..." style="width:230px;" />
+      </div>
+
+      <div class="row" style="margin-bottom:16px;">
+        <input id="taskTitle" placeholder="What needs to be done?" style="flex:1;" onkeydown="if(event.key==='Enter') addTask()" />
+        <select id="taskPrio">
+          <option value="high">High</option>
+          <option value="medium" selected>Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <button onclick="addTask()">Add Task</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" id="tabAll" onclick="setFilter('all')">All</button>
+        <button class="tab" id="tabTodo" onclick="setFilter('todo')">Active</button>
+        <button class="tab" id="tabDone" onclick="setFilter('done')">Completed</button>
+      </div>
+
+      <div id="taskList"><p style="color:var(--muted);">Loading tasks...</p></div>
+    </div>
+
+    <!-- Clean Attachments Card -->
+    <div class="card">
+      <h3 style="margin:0 0 12px;">Attachments</h3>
+      <div class="row" style="margin-bottom:10px;">
+        <input id="attPicker" type="file" style="flex:1;" />
+        <button onclick="uploadAttachment()">Upload File</button>
+      </div>
+      <div id="attList" style="color:var(--muted);font-size:13px;">No attachments yet.</div>
+    </div>
+  </div>
+
+  <script>
+    const API = "https://api.taskflow.local";
+    let token = localStorage.getItem("tf_token") || "";
+    let allTasks = [];
+    let currentFilter = "all";
+
+    async function api(path, opts = {}) {
+      const res = await fetch(API + path, {
+        ...opts,
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: "Bearer " + token } : {}),
+          ...(opts.headers || {})
+        }
+      });
+      if (res.status === 401) { logout(); throw new Error("Session expired"); }
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    async function login() {
+      loginErr.textContent = "";
+      try {
+        const data = await api("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ email: email.value, password: password.value })
+        });
+        token = data.access_token;
+        localStorage.setItem("tf_token", token);
+        history.replaceState(null, "", "#tasks");
+        showApp();
+      } catch (e) {
+        loginErr.textContent = "Sign-in failed. Check credentials or API connection.";
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("tf_token");
+      token = "";
+      history.replaceState(null, "", "#login");
+      loginView.style.display = "block";
+      appView.style.display = "none";
+    }
+
+    async function showApp() {
+      loginView.style.display = "none";
+      appView.style.display = "block";
+      await refreshAll();
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      ["All", "Todo", "Done"].forEach(k => document.getElementById("tab" + k).classList.remove("active"));
+      document.getElementById("tab" + (f === "all" ? "All" : f === "todo" ? "Todo" : "Done")).classList.add("active");
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const q = searchBox.value.trim().toLowerCase();
+      const filtered = allTasks.filter(t => {
+        const matchTab = currentFilter === "all" || t.status === currentFilter;
+        const matchQuery = !q || t.title.toLowerCase().includes(q) || t.priority.toLowerCase().includes(q);
+        return matchTab && matchQuery;
+      });
+
+      statActive.textContent = allTasks.filter(t => t.status !== "done").length;
+      statCompleted.textContent = allTasks.filter(t => t.status === "done").length;
+
+      taskList.innerHTML = filtered.map(t => `
+        <div class="task-item">
+          <div class="${t.status === 'done' ? 'done' : ''}">
+            <strong>${t.title}</strong>
+            <span class="badge prio-${t.priority}">${t.priority}</span>
+          </div>
+          ${t.status !== 'done'
+            ? `<button class="done-btn" onclick="completeTask('${t.id}')">Complete</button>`
+            : '<span class="badge" style="color:#10b981;">Done</span>'}
+        </div>
+      `).join("") || "<p style='color:var(--muted);font-size:14px;'>No matching tasks found.</p>";
+    }
+
+    async function addTask() {
+      if (!taskTitle.value.trim()) return;
+      await api("/tasks", {
+        method: "POST",
+        body: JSON.stringify({ title: taskTitle.value.trim(), priority: taskPrio.value })
+      });
+      taskTitle.value = "";
+      await refreshAll();
+    }
+
+    async function completeTask(id) {
+      await api(`/tasks/${id}/complete`, { method: "PATCH" });
+      await refreshAll();
+    }
+
+    async function uploadAttachment() {
+      const file = attPicker.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const tid = allTasks[0]?.id || "general";
+      await api("/attachments", {
+        method: "POST",
+        body: JSON.stringify({ task_id: tid, filename: file.name, content: text.slice(0, 50000) })
+      });
+      attPicker.value = "";
+      await refreshAll();
+    }
+
+    async function refreshAll() {
+      const [tasksRes, attsRes, notifsRes] = await Promise.allSettled([
+        api("/tasks"),
+        api("/attachments"),
+        api("/notifications")
+      ]);
+
+      if (tasksRes.status === "fulfilled") {
+        allTasks = tasksRes.value.items || [];
+        renderTasks();
+      } else {
+        taskList.innerHTML = "<p style='color:#f87171;'>Could not load tasks.</p>";
+      }
+
+      if (attsRes.status === "fulfilled") {
+        const files = attsRes.value.items || [];
+        attList.innerHTML = files.length
+          ? files.map(f => {
+              const raw = f.split("/").pop();
+              const clean = raw.replace(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-/, "");
+              return `<span class="file-pill">📎 ${clean}</span>`;
+            }).join("")
+          : "No attachments yet.";
+      } else {
+        attList.textContent = "No attachments yet.";
+      }
+
+      if (notifsRes.status === "fulfilled") {
+        statReminders.textContent = notifsRes.value.backlog || 0;
+      }
+    }
+
+    if (token) showApp();
+  </script>
+</body>
+</html>

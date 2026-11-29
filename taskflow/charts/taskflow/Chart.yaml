@@ -1,0 +1,9 @@
+apiVersion: v2
+name: taskflow
+description: Umbrella Helm chart for all 15 TaskFlow microservices and NGINX Ingress
+type: application
+version: 0.1.0
+dependencies:
+  - name: taskflow-common
+    version: 0.1.0
+    repository: "file://../taskflow-common"

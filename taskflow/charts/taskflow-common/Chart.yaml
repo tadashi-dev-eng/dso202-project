@@ -1,0 +1,5 @@
+apiVersion: v2
+name: taskflow-common
+description: Shared Helm library chart for TaskFlow microservices
+type: library
+version: 0.1.0

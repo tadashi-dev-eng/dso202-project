@@ -1,0 +1,19 @@
+{{- range $name, $cfg := .Values.services }}
+{{- $ctx := dict "name" $name "image" $cfg.image "tag" (default $.Values.global.tag $cfg.tag) "replicas" (default $.Values.global.replicas $cfg.replicas) "port" (default 8000 $cfg.port) "targetPort" (default (default 8000 $cfg.port) $cfg.targetPort) "healthPath" (default "/healthz" $cfg.healthPath) "hpaEnabled" (default false $cfg.hpaEnabled) "monitoringEnabled" $.Values.global.monitoringEnabled }}
+---
+{{ include "taskflow-common.service" $ctx }}
+---
+{{ include "taskflow-common.deployment" $ctx }}
+{{- if gt (int $ctx.replicas) 1 }}
+---
+{{ include "taskflow-common.pdb" $ctx }}
+{{- end }}
+{{- if $ctx.hpaEnabled }}
+---
+{{ include "taskflow-common.hpa" $ctx }}
+{{- end }}
+{{- if $ctx.monitoringEnabled }}
+---
+{{ include "taskflow-common.servicemonitor" $ctx }}
+{{- end }}
+{{- end }}

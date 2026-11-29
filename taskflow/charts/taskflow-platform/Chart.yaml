@@ -1,0 +1,5 @@
+apiVersion: v2
+name: taskflow-platform
+description: Stateful backing infrastructure for TaskFlow (PostgreSQL, Redis, NATS, S3/MinIO, etcd)
+type: application
+version: 0.1.0

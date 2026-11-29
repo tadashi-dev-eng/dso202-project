@@ -1,0 +1,61 @@
+global:
+  tag: "0.1.0"
+  replicas: 1
+  monitoringEnabled: false
+
+ingress:
+  enabled: true
+  className: nginx
+  appHost: app.taskflow.local
+  apiHost: api.taskflow.local
+  tlsSecret: taskflow-tls
+
+services:
+  web-frontend:
+    image: taskflow/web-frontend
+    port: 80
+    targetPort: 80
+    healthPath: /healthz
+  api-gateway:
+    image: taskflow/api-gateway
+    port: 8000
+    hpaEnabled: true
+  auth-service:
+    image: taskflow/auth-service
+    port: 8000
+  user-service:
+    image: taskflow/user-service
+    port: 8000
+  list-service:
+    image: taskflow/list-service
+    port: 8000
+  task-service:
+    image: taskflow/task-service
+    port: 8000
+  tag-service:
+    image: taskflow/tag-service
+    port: 8000
+  comment-service:
+    image: taskflow/comment-service
+    port: 8000
+  attachment-service:
+    image: taskflow/attachment-service
+    port: 8000
+  reminder-service:
+    image: taskflow/reminder-service
+    port: 8000
+  recurrence-service:
+    image: taskflow/recurrence-service
+    port: 8000
+  notification-service:
+    image: taskflow/notification-service
+    port: 8000
+  search-service:
+    image: taskflow/search-service
+    port: 8000
+  analytics-service:
+    image: taskflow/analytics-service
+    port: 8000
+  audit-service:
+    image: taskflow/audit-service
+    port: 8000

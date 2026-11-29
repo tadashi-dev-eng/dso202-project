@@ -1,0 +1,558 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: tag-service
+spec:
+  selector:
+    app: tag-service
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tag-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tag-service
+  template:
+    metadata:
+      labels:
+        app: tag-service
+    spec:
+      containers:
+        - name: tag-service
+          image: taskflow/tag-service:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: SERVICE_NAME
+              value: "tag-service"
+            - name: DATABASE_URL
+              value: "postgresql://taskflow:taskflow123@postgres:5432/taskflow"
+            - name: REDIS_URL
+              value: "redis://redis:6379/0"
+            - name: NATS_URL
+              value: "nats://nats:4222"
+            - name: ETCD_URL
+              value: "http://etcd:2379"
+            - name: MINIO_ENDPOINT
+              value: "minio:9000"
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 3
+          resources:
+            requests:
+              cpu: 30m
+              memory: 64Mi
+            limits:
+              memory: 160Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: comment-service
+spec:
+  selector:
+    app: comment-service
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: comment-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: comment-service
+  template:
+    metadata:
+      labels:
+        app: comment-service
+    spec:
+      containers:
+        - name: comment-service
+          image: taskflow/comment-service:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: SERVICE_NAME
+              value: "comment-service"
+            - name: DATABASE_URL
+              value: "postgresql://taskflow:taskflow123@postgres:5432/taskflow"
+            - name: REDIS_URL
+              value: "redis://redis:6379/0"
+            - name: NATS_URL
+              value: "nats://nats:4222"
+            - name: ETCD_URL
+              value: "http://etcd:2379"
+            - name: MINIO_ENDPOINT
+              value: "minio:9000"
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 3
+          resources:
+            requests:
+              cpu: 30m
+              memory: 64Mi
+            limits:
+              memory: 160Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: attachment-service
+spec:
+  selector:
+    app: attachment-service
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: attachment-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: attachment-service
+  template:
+    metadata:
+      labels:
+        app: attachment-service
+    spec:
+      containers:
+        - name: attachment-service
+          image: taskflow/attachment-service:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: SERVICE_NAME
+              value: "attachment-service"
+            - name: DATABASE_URL
+              value: "postgresql://taskflow:taskflow123@postgres:5432/taskflow"
+            - name: REDIS_URL
+              value: "redis://redis:6379/0"
+            - name: NATS_URL
+              value: "nats://nats:4222"
+            - name: ETCD_URL
+              value: "http://etcd:2379"
+            - name: MINIO_ENDPOINT
+              value: "minio:9000"
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 3
+          resources:
+            requests:
+              cpu: 30m
+              memory: 64Mi
+            limits:
+              memory: 160Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reminder-service
+spec:
+  selector:
+    app: reminder-service
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reminder-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reminder-service
+  template:
+    metadata:
+      labels:
+        app: reminder-service
+    spec:
+      containers:
+        - name: reminder-service
+          image: taskflow/reminder-service:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: SERVICE_NAME
+              value: "reminder-service"
+            - name: DATABASE_URL
+              value: "postgresql://taskflow:taskflow123@postgres:5432/taskflow"
+            - name: REDIS_URL
+              value: "redis://redis:6379/0"
+            - name: NATS_URL
+              value: "nats://nats:4222"
+            - name: ETCD_URL
+              value: "http://etcd:2379"
+            - name: MINIO_ENDPOINT
+              value: "minio:9000"
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 3
+          resources:
+            requests:
+              cpu: 30m
+              memory: 64Mi
+            limits:
+              memory: 160Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: recurrence-service
+spec:
+  selector:
+    app: recurrence-service
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recurrence-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: recurrence-service
+  template:
+    metadata:
+      labels:
+        app: recurrence-service
+    spec:
+      containers:
+        - name: recurrence-service
+          image: taskflow/recurrence-service:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: SERVICE_NAME
+              value: "recurrence-service"
+            - name: DATABASE_URL
+              value: "postgresql://taskflow:taskflow123@postgres:5432/taskflow"
+            - name: REDIS_URL
+              value: "redis://redis:6379/0"
+            - name: NATS_URL
+              value: "nats://nats:4222"
+            - name: ETCD_URL
+              value: "http://etcd:2379"
+            - name: MINIO_ENDPOINT
+              value: "minio:9000"
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 3
+          resources:
+            requests:
+              cpu: 30m
+              memory: 64Mi
+            limits:
+              memory: 160Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-service
+spec:
+  selector:
+    app: notification-service
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notification-service
+  template:
+    metadata:
+      labels:
+        app: notification-service
+    spec:
+      containers:
+        - name: notification-service
+          image: taskflow/notification-service:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: SERVICE_NAME
+              value: "notification-service"
+            - name: DATABASE_URL
+              value: "postgresql://taskflow:taskflow123@postgres:5432/taskflow"
+            - name: REDIS_URL
+              value: "redis://redis:6379/0"
+            - name: NATS_URL
+              value: "nats://nats:4222"
+            - name: ETCD_URL
+              value: "http://etcd:2379"
+            - name: MINIO_ENDPOINT
+              value: "minio:9000"
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 3
+          resources:
+            requests:
+              cpu: 30m
+              memory: 64Mi
+            limits:
+              memory: 160Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: search-service
+spec:
+  selector:
+    app: search-service
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: search-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: search-service
+  template:
+    metadata:
+      labels:
+        app: search-service
+    spec:
+      containers:
+        - name: search-service
+          image: taskflow/search-service:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: SERVICE_NAME
+              value: "search-service"
+            - name: DATABASE_URL
+              value: "postgresql://taskflow:taskflow123@postgres:5432/taskflow"
+            - name: REDIS_URL
+              value: "redis://redis:6379/0"
+            - name: NATS_URL
+              value: "nats://nats:4222"
+            - name: ETCD_URL
+              value: "http://etcd:2379"
+            - name: MINIO_ENDPOINT
+              value: "minio:9000"
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 3
+          resources:
+            requests:
+              cpu: 30m
+              memory: 64Mi
+            limits:
+              memory: 160Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: analytics-service
+spec:
+  selector:
+    app: analytics-service
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: analytics-service
+  template:
+    metadata:
+      labels:
+        app: analytics-service
+    spec:
+      containers:
+        - name: analytics-service
+          image: taskflow/analytics-service:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: SERVICE_NAME
+              value: "analytics-service"
+            - name: DATABASE_URL
+              value: "postgresql://taskflow:taskflow123@postgres:5432/taskflow"
+            - name: REDIS_URL
+              value: "redis://redis:6379/0"
+            - name: NATS_URL
+              value: "nats://nats:4222"
+            - name: ETCD_URL
+              value: "http://etcd:2379"
+            - name: MINIO_ENDPOINT
+              value: "minio:9000"
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 3
+          resources:
+            requests:
+              cpu: 30m
+              memory: 64Mi
+            limits:
+              memory: 160Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: audit-service
+spec:
+  selector:
+    app: audit-service
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: audit-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: audit-service
+  template:
+    metadata:
+      labels:
+        app: audit-service
+    spec:
+      containers:
+        - name: audit-service
+          image: taskflow/audit-service:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: SERVICE_NAME
+              value: "audit-service"
+            - name: DATABASE_URL
+              value: "postgresql://taskflow:taskflow123@postgres:5432/taskflow"
+            - name: REDIS_URL
+              value: "redis://redis:6379/0"
+            - name: NATS_URL
+              value: "nats://nats:4222"
+            - name: ETCD_URL
+              value: "http://etcd:2379"
+            - name: MINIO_ENDPOINT
+              value: "minio:9000"
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 3
+          resources:
+            requests:
+              cpu: 30m
+              memory: 64Mi
+            limits:
+              memory: 160Mi
+---

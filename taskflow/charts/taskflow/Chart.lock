@@ -1,0 +1,6 @@
+dependencies:
+- name: taskflow-common
+  repository: file://../taskflow-common
+  version: 0.1.0
+digest: sha256:d094ca4d8f8d94ec7d4d9b9a63b766f2318a9ec27a95936b5a85f345e8088976
+generated: "2026-11-29T21:04:19.119882778+06:00"

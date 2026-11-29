@@ -21,7 +21,7 @@ spec:
       project: taskflow
       source:
         repoURL: https://github.com/tadashi-dev-eng/dso202-project.git
-        targetRevision: HEAD
+        targetRevision: feat/jenkins
         path: 'taskflow/overlays/{{env}}'
       destination:
         server: https://kubernetes.default.svc

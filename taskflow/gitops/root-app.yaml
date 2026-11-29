@@ -7,7 +7,7 @@ spec:
   project: taskflow
   source:
     repoURL: https://github.com/tadashi-dev-eng/dso202-project.git
-    targetRevision: HEAD
+    targetRevision: feat/jenkins
     path: taskflow/gitops/apps
   destination:
     server: https://kubernetes.default.svc

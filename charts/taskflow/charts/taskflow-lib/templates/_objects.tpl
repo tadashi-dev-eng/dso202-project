@@ -47,7 +47,8 @@ traffic does not flap the replica count.
 */}}
 {{- define "taskflow-lib.hpa" -}}
 {{- with .Values.autoscaling }}
-{{- if .enabled }}
+{{- /* A parked environment (global.paused) has no HPA: it would scale back up. */}}
+{{- if and .enabled (not $.Values.global.paused) }}
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:

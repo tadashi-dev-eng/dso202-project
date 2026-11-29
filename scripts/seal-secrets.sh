@@ -79,6 +79,13 @@ for ns in argocd observability cicd; do
         kubectl create secret generic github-push -n "$ns" --from-literal=username=git \
           --from-file=password="$K/.github-token.clean" --dry-run=client -o yaml
         rm -f "$KEYS/.github-token.clean"
+      elif [ "$ns" = cicd ]; then
+        echo "---"
+        # No token yet: a placeholder lets Jenkins start (its config mounts
+        # this Secret). The pipeline sees NOT_CONFIGURED and skips the
+        # GitOps push. Save the token and re-run this script to enable it.
+        kubectl create secret generic github-push -n "$ns" --from-literal=username=git \
+          --from-literal=password=NOT_CONFIGURED --dry-run=client -o yaml
       fi
     } | seal_stream
   } > "$out"

@@ -1,5 +1,7 @@
 # charts/taskflow-platform/values-prod.yaml -- prod-like sizing.
 environment: prod
+# Parked during the CI run (see charts/taskflow/values-prod.yaml).
+paused: true
 postgres:
   storage: 5Gi
   resources:

@@ -11,6 +11,11 @@
 # Sizing rationale: docs/capacity-plan.md.
 global:
   environment: prod
+  # Parked while the dev environment runs the CI pipeline: dev + Jenkins +
+  # prod do not fit the 9 GB laptop VM together (docs/capacity-plan.md).
+  # Data is kept. Set to false (here and in charts/taskflow-platform/
+  # values-prod.yaml) to bring prod back.
+  paused: true
   config:
     LOG_LEVEL: INFO
     OTEL_TRACES_SAMPLER_ARG: "0.25"  # sample a quarter of the traces in prod (Tempo memory)

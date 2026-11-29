@@ -131,13 +131,13 @@ pipeline {
           for (svc in env.CHANGED.split(' ')) {
             sh "python scripts/set_image_tag.py charts/taskflow/values-dev.yaml ${svc} ${env.SHORT_SHA}"
           }
-          gitPush("ci: deploy ${env.CHANGED.replace(' ', ', ')} ${env.SHORT_SHA} to dev [skip ci]")
+          env.PUSHED = gitPush("ci: deploy ${env.CHANGED.replace(' ', ', ')} ${env.SHORT_SHA} to dev [skip ci]") ? 'true' : 'false'
         }
       }
     }
 
     stage('Verify dev') {
-      when { expression { env.SKIP != 'true' && env.CHANGED } }
+      when { expression { env.SKIP != 'true' && env.CHANGED && env.PUSHED == 'true' } }
       steps {
         script { waitForRollout('taskflow-dev', env.CHANGED, env.SHORT_SHA) }
         sh "python scripts/smoke_test.py --base ${INGRESS} --host dev.taskflow.localhost --insecure"
@@ -150,7 +150,7 @@ pipeline {
         input message: 'Promote the images running in dev to prod?', ok: 'Promote'
         script {
           sh 'python scripts/set_image_tag.py --promote dev prod'
-          gitPush("ci: promote dev images to prod (build ${env.BUILD_NUMBER}) [skip ci]")
+          if (!gitPush("ci: promote dev images to prod (build ${env.BUILD_NUMBER}) [skip ci]")) { return }
           def services = sh(script: "python -c \"import sys; sys.path.insert(0,'scripts'); import set_image_tag as s, pathlib; print(' '.join(s.pinned_tags(pathlib.Path('charts/taskflow/values-prod.yaml'))))\"", returnStdout: true).trim()
           waitForRollout('taskflow-prod', services, null)
         }
@@ -166,9 +166,19 @@ pipeline {
 }
 
 // Commit the working tree's values changes and push them to main.
+// Returns false (and marks the build UNSTABLE) when no GitHub token is
+// configured yet: the github-push credential then holds NOT_CONFIGURED
+// (scripts/seal-secrets.sh), and the later stages skip the rollout wait.
 def gitPush(String message) {
+  def pushed = false
   withCredentials([usernamePassword(credentialsId: 'github-push',
                                     usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
+    def configured = sh(script: '[ "$GIT_TOKEN" != "NOT_CONFIGURED" ]', returnStatus: true) == 0
+    if (!configured) {
+      unstable('GitOps push skipped: no GitHub token configured (see README, "Still to do")')
+      sh 'git --no-pager diff --stat charts/taskflow/'
+      return false
+    }
     sh """
       git config user.name 'TaskFlow CI'
       git config user.email 'ci@taskflow.localhost'
@@ -177,7 +187,9 @@ def gitPush(String message) {
       git commit -m "${message}"
       git push "https://\$GIT_USER:\$GIT_TOKEN@${env.REPO}" HEAD:main
     """
+    pushed = true
   }
+  return pushed
 }
 
 // Wait until Argo CD has rolled the given services out with the new tag.

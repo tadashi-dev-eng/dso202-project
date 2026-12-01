@@ -1,0 +1,39 @@
+{
+  "title": "TaskFlow - Infrastructure & Cluster Health",
+  "uid": "taskflow-infra",
+  "tags": ["taskflow", "infrastructure", "kubernetes"],
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Prometheus Memory Working Set (MB)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "process_resident_memory_bytes / 1024 / 1024", "legendFormat": "{{job}} ({{instance}})", "refId": "A" }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Active Time Series & Scrape Samples",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "prometheus_tsdb_head_series", "legendFormat": "TSDB Head Series", "refId": "A" },
+        { "expr": "rate(prometheus_tsdb_head_samples_appended_total[1m])", "legendFormat": "Samples Appended/s", "refId": "B" }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Target Scrape Duration (seconds)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "scrape_duration_seconds", "legendFormat": "{{job}} - {{instance}}", "refId": "A" }
+      ]
+    }
+  ]
+}

@@ -63,3 +63,16 @@ To provide reliable data persistence and low-latency caching for the TaskFlow mi
 ![alt text](assets/f9.png)
 *Figure 9: Authenticated TaskFlow workspace demonstrating task management, status filtering, and S3-backed file attachments.*
 
+### Helm Library & Umbrella Chart Architecture
+
+To eliminate YAML duplication across all 15 TaskFlow microservices and standardize release lifecycle management, the deployment manifests were refactored into a modular three-chart Helm hierarchy:
+
+1. Shared Library Chart (charts/taskflow-common): Implemented as a reusable Helm library chart (type: library, version: 0.1.0) defining parameterized templates for Service (_service.tpl), Deployment (_deployment.tpl), PodDisruptionBudget (_pdb.tpl), HorizontalPodAutoscaler (_hpa.tpl), and ServiceMonitor (_servicemonitor.tpl). Every microservice deployment inherits standardized environment variables (DATABASE_URL, REDIS_URL, NATS_URL, ETCD_URL, MINIO_ENDPOINT, POD_IP), HTTP readiness and liveness probes (/healthz), and container CPU/memory resource limits.
+2. Platform Infrastructure Chart (charts/taskflow-platform): Encapsulates the stateful backing stores (postgres-0, redis, nats, minio/SeaweedFS, and etcd).
+3. Application Umbrella Chart (charts/taskflow): Declares taskflow-common as a local dependency (file://../taskflow-common) and iterates across all 15 microservices (web-frontend and the 14 Python FastAPI services) configured in values.yaml, alongside a unified NGINX Ingress resource (taskflow-ingress) enforcing TLS termination (taskflow-tls), rate limiting (50 RPS), and host-based routing for app.taskflow.local and api.taskflow.local.
+
+![alt text](assets/f10.png)
+*Figure 10: Validation of the modular Helm charts (helm lint) and environment-specific Kustomize overlays (dev vs. prod).*
+
+![alt text](assets/f11.png)
+*Figure 11: Verification of Helm release lifecycle history (install, upgrade, rollback) and healthy 15-microservice deployment in the dev namespace.*
